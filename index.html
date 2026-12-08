@@ -1,0 +1,960 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Exhibit 001 | A Friday Invitation</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+:root {
+    --paper: #f4efe5;
+    --paper-dark: #e8dece;
+    --ink: #382e26;
+    --brown: #795b43;
+    --gold: #b79560;
+    --wine: #722f3d;
+    --muted: #8d806e;
+    --white: #fffdf8;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+        radial-gradient(ellipse at top, #fffaf0 0%, var(--paper) 65%);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+}
+
+button {
+    font: inherit;
+}
+
+main {
+    width: 100%;
+    min-height: 100vh;
+    padding: 45px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.container {
+    width: 100%;
+    max-width: 530px;
+    text-align: center;
+}
+
+/* HEADER */
+
+.eyebrow {
+    color: var(--brown);
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+}
+
+h1, h2, h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+}
+
+.main-title {
+    font-size: clamp(36px, 8vw, 54px);
+    margin: 0;
+    line-height: 1.05;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 21px;
+    font-style: italic;
+    margin: 12px 0 35px;
+}
+
+/* TICKET */
+
+.ticket-scene {
+    width: 100%;
+    max-width: 390px;
+    height: 225px;
+    margin: 0 auto 25px;
+    perspective: 1200px;
+}
+
+.ticket {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 1s cubic-bezier(.2,.8,.2,1);
+    cursor: pointer;
+}
+
+.ticket.flipped {
+    transform: rotateY(180deg);
+}
+
+.ticket-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border: 1px solid var(--gold);
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.ticket-front {
+    background: var(--white);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 22px;
+}
+
+.ticket-front::before,
+.ticket-front::after {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    background: var(--paper);
+    border-radius: 50%;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.ticket-front::before {
+    left: -10px;
+}
+
+.ticket-front::after {
+    right: -10px;
+}
+
+.ticket-label {
+    font-size: 9px;
+    letter-spacing: 4px;
+    color: var(--gold);
+    text-transform: uppercase;
+}
+
+.ticket-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 43px;
+    margin: 12px 0 3px;
+    color: var(--wine);
+}
+
+.ticket-place {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    margin: 0;
+}
+
+.ticket-bottom {
+    position: absolute;
+    bottom: 15px;
+    left: 0;
+    width: 100%;
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.ticket-back {
+    background: var(--wine);
+    color: var(--paper);
+    transform: rotateY(180deg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+}
+
+.ticket-back .ticket-label {
+    color: #d9bd8b;
+}
+
+.ticket-back h2 {
+    font-size: 35px;
+    margin: 14px 0 5px;
+}
+
+.ticket-back p {
+    font-size: 13px;
+    color: #eadfd2;
+    margin: 5px 0;
+}
+
+.ticket-back .admit {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 21px;
+    font-style: italic;
+}
+
+.ticket-hint {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin: 15px 0 35px;
+}
+
+/* INVITATION */
+
+.invitation {
+    display: none;
+    opacity: 0;
+    transform: translateY(15px);
+}
+
+.invitation.visible {
+    display: block;
+    animation: appear .8s ease forwards;
+}
+
+@keyframes appear {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.letter {
+    background: rgba(255,253,248,.85);
+    border: 1px solid #e2d5c2;
+    padding: 30px 26px;
+    text-align: left;
+    box-shadow: 0 12px 35px rgba(65,45,25,.07);
+}
+
+.letter-heading {
+    text-align: center;
+    color: var(--gold);
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+
+.letter h2 {
+    text-align: center;
+    font-size: 36px;
+    line-height: 1.05;
+    margin: 15px 0 22px;
+}
+
+.letter p {
+    font-size: 14px;
+    line-height: 1.9;
+    color: #675a4b;
+}
+
+.highlight {
+    color: var(--wine);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    font-style: italic;
+    text-align: center;
+    margin: 22px 0;
+}
+
+/* DETAILS */
+
+.details {
+    margin-top: 23px;
+    padding: 22px;
+    background: #eee6d9;
+    border-left: 3px solid var(--gold);
+}
+
+.details-title {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--brown);
+    margin-bottom: 17px;
+}
+
+.detail-row {
+    display: flex;
+    gap: 13px;
+    margin: 13px 0;
+    align-items: flex-start;
+}
+
+.detail-icon {
+    font-size: 17px;
+}
+
+.detail-text {
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.6;
+}
+
+.detail-text strong {
+    display: block;
+    font-weight: 600;
+}
+
+/* TOUR GUIDE */
+
+.guide {
+    text-align: center;
+    margin: 30px 5px;
+}
+
+.guide h3 {
+    font-size: 29px;
+    margin: 0 0 10px;
+}
+
+.guide p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 19px;
+    font-style: italic;
+    line-height: 1.6;
+    color: var(--muted);
+}
+
+/* RSVP */
+
+.rsvp {
+    border-top: 1px solid #dfd3c1;
+    padding-top: 25px;
+    margin-top: 25px;
+    text-align: center;
+}
+
+.rsvp h2 {
+    font-size: 32px;
+    margin: 0 0 8px;
+}
+
+.rsvp p {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 22px 0;
+}
+
+.btn {
+    border: none;
+    padding: 13px 20px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: .25s ease;
+    font-size: 13px;
+}
+
+.btn:hover {
+    transform: translateY(-3px);
+}
+
+.yes-btn {
+    background: var(--wine);
+    color: white;
+}
+
+.adjust-btn {
+    background: #e8dece;
+    color: var(--ink);
+}
+
+/* RESPONSE SCREENS */
+
+.response {
+    display: none;
+    padding: 35px 20px;
+    background: var(--white);
+    border: 1px solid #e2d5c2;
+    margin-top: 20px;
+    animation: appear .6s ease forwards;
+}
+
+.response h2 {
+    font-size: 38px;
+    color: var(--wine);
+    margin: 0 0 12px;
+}
+
+.response p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    line-height: 1.6;
+    color: var(--muted);
+}
+
+.response .small {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+}
+
+/* FOOTER */
+
+footer {
+    margin-top: 35px;
+    padding-top: 17px;
+    border-top: 1px solid #e2d8c9;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: #a39481;
+}
+
+/* PERSONAL MESSAGE */
+
+.personal-note {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin: 30px 0;
+    padding: 22px 18px;
+    background: #f4efe5;
+    border: 1px solid #dfd3c1;
+    text-align: left;
+}
+
+.personal-note h3 {
+    font-size: 27px;
+    color: var(--wine);
+    margin: 0 0 10px;
+    text-align: center;
+}
+
+.personal-note p {
+    font-size: 13px;
+    line-height: 1.8;
+    color: #675a4b;
+}
+
+.personal-note textarea {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-height: 105px;
+    box-sizing: border-box;
+    resize: vertical;
+    padding: 13px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--ink);
+    background: var(--white);
+    border: 1px solid #d8cbb9;
+    border-radius: 3px;
+    outline: none;
+}
+
+.personal-note textarea:focus {
+    border-color: var(--brown);
+}
+
+.personal-note small {
+    display: block;
+    margin-top: 10px;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.yes-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+/* ADMISSION STAMP */
+
+.admission-stamp {
+    position: relative;
+    width: 190px;
+    height: 190px;
+    margin: 0 auto 28px;
+    border: 4px double var(--wine);
+    border-radius: 50%;
+    color: var(--wine);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    transform: rotate(-12deg) scale(2);
+    opacity: 0;
+    animation: stampIn 0.75s cubic-bezier(.2, 1.6, .4, 1) 0.25s forwards;
+}
+
+.admission-stamp::before {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    border: 1px solid var(--wine);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.stamp-top {
+    font-size: 10px;
+    letter-spacing: 3px;
+    margin-bottom: 8px;
+}
+
+.admission-stamp strong {
+    font-family: Georgia, serif;
+    font-size: 27px;
+    letter-spacing: 2px;
+}
+
+.stamp-bottom {
+    font-size: 9px;
+    letter-spacing: 1px;
+    margin-top: 8px;
+}
+
+.stamp-heart {
+    font-size: 17px;
+    margin-top: 5px;
+}
+
+@keyframes stampIn {
+    0% {
+        opacity: 0;
+        transform: rotate(-12deg) scale(2);
+    }
+    65% {
+        opacity: 1;
+        transform: rotate(-12deg) scale(0.88);
+    }
+    82% {
+        transform: rotate(-12deg) scale(1.08);
+    }
+    100% {
+        opacity: 1;
+        transform: rotate(-12deg) scale(1);
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 420px) {
+    main {
+        padding: 30px 14px;
+    }
+
+    .ticket-scene {
+        height: 210px;
+    }
+
+    .letter {
+        padding: 24px 19px;
+    }
+
+    .letter h2 {
+        font-size: 32px;
+    }
+
+    .btn {
+        padding: 13px 15px;
+    }
+
+    .admission-stamp {
+        width: 170px;
+        height: 170px;
+    }
+
+    .admission-stamp strong {
+        font-size: 24px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<main>
+<div class="container">
+
+    <div class="eyebrow">
+        National Museums of Kenya · Personal Invitation
+    </div>
+
+    <h1 class="main-title">A little date<br>through time.</h1>
+
+    <p class="subtitle">
+        Some discoveries are better made together.
+    </p>
+
+    <!-- ADMISSION TICKET -->
+
+    <div class="ticket-scene" id="ticketScene">
+
+        <div class="ticket" id="ticket">
+
+            <div class="ticket-face ticket-front">
+
+                <div class="ticket-label">
+                    Officially Unofficial Admission
+                </div>
+
+                <div class="ticket-number">
+                    EXHIBIT 001
+                </div>
+
+                <p class="ticket-place">
+                    Nairobi National Museum
+                </p>
+
+                <div class="ticket-bottom">
+                    ONE LITTLE ADVENTURE AWAITS
+                </div>
+
+            </div>
+
+            <div class="ticket-face ticket-back">
+
+                <div class="ticket-label">
+                    Admission Granted
+                </div>
+
+                <h2>You're Invited.</h2>
+
+                <p class="admit">
+                    Admit one lovely human
+                </p>
+
+                <p>
+                    Accompanied by one rather enthusiastic tour guide.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <p class="ticket-hint" id="ticketHint">
+        ✦ Tap the ticket to turn it over ✦
+    </p>
+
+    <!-- MAIN INVITATION -->
+
+    <section class="invitation" id="invitation">
+
+        <div class="letter">
+
+            <div class="letter-heading">
+                A Note From Your Unofficial Tour Guide
+            </div>
+
+            <h2>Well, hello there. 😊</h2>
+
+            <p>
+                I've been thinking that a museum would make
+                for a rather lovely Friday adventure.
+            </p>
+
+            <p>
+                There's a whole world of interesting things
+                to discover, stories to uncover and probably
+                a few things we'll pretend to understand. 😂
+            </p>
+
+            <p>
+                And honestly, I'd quite enjoy experiencing
+                all of that with you.
+            </p>
+
+            <div class="highlight">
+                So, how about a little adventure together? 🤭
+            </div>
+
+            <!-- DATE DETAILS -->
+
+            <div class="details">
+
+                <div class="details-title">
+                    YOUR EXPEDITION DETAILS
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-icon">📅</span>
+                    <div class="detail-text">
+                        <strong>The day</strong>
+                        Friday, 11 December 2026
+                    </div>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-icon">📍</span>
+                    <div class="detail-text">
+                        <strong>The destination</strong>
+                        Nairobi National Museum, Museum Hill
+                    </div>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-icon">🕐</span>
+                    <div class="detail-text">
+                        <strong>The time</strong>
+                        To be agreed together 😊
+                    </div>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-icon">🎟️</span>
+                    <div class="detail-text">
+                        <strong>The company</strong>
+                        You, me and a little curiosity.
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- THE GUIDE -->
+
+            <div class="guide">
+
+                <h3>A Few Things About Your Guide</h3>
+
+                <p>
+                    No professional qualifications in museum
+                    guiding. Questionable historical knowledge.
+                    An unreasonable amount of enthusiasm.
+                </p>
+
+                <p>
+                    However, exceptionally qualified in
+                    making questionable jokes. 😂
+                </p>
+
+            </div>
+
+            <!-- MUSEUM RULES -->
+
+            <div class="details">
+
+                <div class="details-title">
+                    IMPORTANT VISITOR INFORMATION
+                </div>
+
+                <div class="detail-text">
+                    ✦ Curiosity is highly encouraged.
+                    <br><br>
+                    ✦ Laughing at terrible jokes is permitted.
+                    <br><br>
+                    ✦ Unnecessary historical debates are welcome.
+                    <br><br>
+                    ✦ The tour guide may occasionally become
+                    distracted by things other than the exhibits.
+                    🤭
+                </div>
+
+            </div>
+
+            <!-- RSVP -->
+
+            
+<!-- RSVP -->
+
+<div class="rsvp">
+
+    <h2>Care to join me?</h2>
+
+    <p>
+        I'd be rather pleased if you did. ❤️
+    </p>
+
+    <div class="personal-note">
+
+        <h3>Before you go... 🤭</h3>
+
+        <p>
+            Anything on your mind?
+            A question, a suggestion, something you're
+            looking forward to, or perhaps something
+            you just want to tell me?
+        </p>
+
+        <textarea
+            id="herMessage"
+            rows="4"
+            maxlength="1000"
+            placeholder="Leave me a little note here..."
+        ></textarea>
+
+        <small>
+            Completely optional. But I'd love to hear your thoughts. ❤️
+        </small>
+
+    </div>
+
+    <div class="buttons">
+
+        <button
+            class="btn yes-btn"
+            id="yesButton"
+            onclick="acceptDate()"
+        >
+            I'd love to ❤️
+        </button>
+
+    </div>
+
+    <p style="font-size:11px;">
+        A little adventure awaits.
+    </p>
+
+</div>
+
+
+        </div>
+
+    </section>
+
+    <!-- ACCEPTED SCREEN -->
+    <div class="response" id="successScreen">
+
+        <div class="admission-stamp" aria-label="Admitted to the museum date">
+            <span class="stamp-top">MUSEUM DATE</span>
+            <strong>ADMITTED</strong>
+            <span class="stamp-bottom">FRIDAY · 11 DECEMBER</span>
+            <span class="stamp-heart">♥</span>
+        </div>
+
+        <div style="font-size:35px;">🎟️ ❤️</div>
+
+        <h2>Excellent choice!</h2>
+
+        <p>
+            Your admission has been noted.
+            The tour guide is officially looking forward
+            to seeing you. 🤭
+        </p>
+
+        <p class="small">
+            Now, we just need to settle on a time.
+        </p>
+
+        <p class="small">
+            P.S. I have a feeling Friday is going to be lovely.
+        </p>
+
+    </div>
+
+    <footer>
+        CURATED WITH A LITTLE THOUGHT & QUESTIONABLE CODING SKILLS.
+        <br><br>
+        EXHIBIT 001 · RESERVED FOR A PARTICULARLY LOVELY VISITOR.
+    </footer>
+
+</div>
+</main>
+
+<script>
+emailjs.init({
+    publicKey: "VkM_xGiMjz1nZ3WZo"
+});
+// TICKET INTERACTION
+
+const ticket = document.getElementById("ticket");
+const ticketHint = document.getElementById("ticketHint");
+const invitation = document.getElementById("invitation");
+
+ticket.addEventListener("click", function() {
+
+    if(ticket.classList.contains("flipped")) return;
+
+    ticket.classList.add("flipped");
+
+    ticketHint.innerText = "✦ Your invitation awaits ✦";
+
+    setTimeout(function() {
+
+        invitation.classList.add("visible");
+
+        ticketHint.innerText = "✦ A little adventure awaits ✦";
+
+        setTimeout(function() {
+            invitation.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        }, 300);
+
+    }, 850);
+
+});
+
+
+// ACCEPT INVITATION
+
+
+function acceptDate() {
+
+    const message = document
+        .getElementById("herMessage")
+        .value.trim();
+
+    const yesButton = document.getElementById("yesButton");
+
+    // Prevent multiple submissions
+    yesButton.disabled = true;
+    yesButton.innerText = "Preparing your admission... ❤️";
+
+    // Show confirmation immediately
+    document.getElementById("invitation").style.display = "none";
+    document.getElementById("ticketScene").style.display = "none";
+    document.getElementById("ticketHint").style.display = "none";
+
+    document.getElementById("successScreen").style.display = "block";
+
+    document.getElementById("successScreen").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+
+    // Send notification to you
+    emailjs.send(
+        "service_pg0fib4",
+        "template_uwiovr4",
+        {
+            response: "YES ❤️",
+            timestamp: new Date().toLocaleString(),
+            message: message || "She didn't leave a note this time. 😊"
+        }
+    )
+    .then(function(response) {
+        console.log("RSVP notification sent!", response.status);
+    })
+    .catch(function(error) {
+        console.error("Email notification failed:", error);
+    });
+
+}
+
+
+
+</script>
+
+</body>
+</html>
